@@ -1,0 +1,69 @@
+modules:
+  jira:issuePanel:
+    - key: regulator-clock-panel
+      resource: main
+      render: native
+      title: Regulator Clock
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+  jira:workflowValidator:
+    - key: final-report-filed
+      name: Regulator reports done
+      description: Blocks the transition until every regulator report on the incident is filed or marked not needed.
+      expression: "issue.properties['regclock'] == null || issue.properties['regclock'].openReports == 0"
+      errorMessage: "Regulator Clock: regulator reports are still open on this incident. File each one or mark it not needed, then resolve."
+  trigger:
+    - key: major-incident-starts-clocks
+      function: onIssueUpdated
+      events:
+        - avi:jira:updated:issue
+      filter:
+        ignoreSelf: true
+  scheduledTrigger:
+    - key: regulator-clock-tick
+      function: tick
+      interval: fiveMinute
+  rovo:agent:
+    - key: regulator-clock-agent
+      name: Regulator Clock
+      description: Tells you which regulator reports are due on an incident and how much time is left.
+      prompt: |
+        You help incident managers at regulated financial firms meet legal reporting deadlines.
+        When asked about an incident, call the get-clock-status action with its issue key.
+        List each report with its deadline and time left, soonest first, and name the legal source.
+        Never give legal advice; say the rule pack should be checked by the firm's compliance team.
+      conversationStarters:
+        - Which regulator reports are due on this incident?
+      actions:
+        - get-clock-status
+  action:
+    - key: get-clock-status
+      name: Get regulator clock status
+      function: getClockStatus
+      actionVerb: GET
+      description: Returns the regulator reporting deadlines and time left for one Jira incident.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: The key of the Jira incident, for example INC-12
+  function:
+    - key: getClockStatus
+      handler: index.getClockStatus
+    - key: tick
+      handler: index.tick
+    - key: onIssueUpdated
+      handler: index.onIssueUpdated
+resources:
+  - key: main
+    path: src/frontend/index.jsx
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+app:
+  runtime:
+    name: nodejs24.x
+    memoryMB: 256
+    architecture: arm64
+  id: ari:cloud:ecosystem::app/c0c4eea9-5986-49cc-a89b-65c213010897
