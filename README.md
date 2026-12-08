@@ -4,6 +4,8 @@
 
 Regulator Clock is a Jira Service Management app built on Atlassian Forge. When an incident is marked major, it starts legal reporting countdowns on the ticket, pre-fills each initial regulator report from the ticket fields, and blocks Resolve and Cancel until every report is filed or marked not needed.
 
+Demo video (4:44): https://youtu.be/qg6aXp257S4
+
 ## What it does
 
 - **Auto-start from Major incident.** A Forge product trigger listens on `avi:jira:updated:issue` for JSM's built-in Major incident toggle (`MAJOR_INCIDENT`) and starts all five clocks automatically, even when custom field IDs differ across sites.
